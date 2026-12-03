@@ -93,6 +93,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     }
                 }
             )
+            SessionStatusItem()
         }
     }
 

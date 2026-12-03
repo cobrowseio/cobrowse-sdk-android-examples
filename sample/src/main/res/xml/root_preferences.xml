@@ -16,6 +16,12 @@
             app:icon="@drawable/ic_settings_remote"
             app:summary="@string/button_activate_accessibility_service_description" />
 
+        <io.cobrowse.sample.ui.settings.SessionStatusPreference
+            app:title="@string/settings_item_session_status"
+            app:key="sessionStatus"
+            app:icon="@drawable/ic_speed"
+            app:summary="@string/settings_item_session_status_summary" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

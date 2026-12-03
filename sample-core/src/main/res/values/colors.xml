@@ -7,4 +7,8 @@
     <color name="consentDenyColor">#ef4343</color>
     <color name="consentAllowColor">#6100ff</color>
     <color name="consentAllowTextColor">#ffffff</color>
+    <color name="sessionLatencyUnknown">#9e9e9e</color>
+    <color name="sessionLatencyLow">#34c759</color>
+    <color name="sessionLatencyMedium">#ffcc00</color>
+    <color name="sessionLatencyHigh">#ff3b30</color>
 </resources>
