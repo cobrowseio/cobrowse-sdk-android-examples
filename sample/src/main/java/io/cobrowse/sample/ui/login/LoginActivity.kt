@@ -2,7 +2,7 @@ package io.cobrowse.sample.ui.login
 
 import android.app.Activity
 import android.content.Intent
-import android.net.Uri
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
@@ -14,12 +14,15 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.view.MenuProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import io.cobrowse.CobrowseIO
 import io.cobrowse.sample.R
+import io.cobrowse.sample.core.openPrivacyPolicy
 import io.cobrowse.sample.databinding.ActivityLoginBinding
 import io.cobrowse.sample.ui.CobrowseViewModelFactory
 import io.cobrowse.sample.ui.afterTextChanged
@@ -50,6 +53,19 @@ class LoginActivity : AppCompatActivity(), CobrowseIO.Redacted {
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // The action bar keeps the content below the status bar, but the content is still drawn
+        // behind the navigation bar when the window is edge-to-edge (API 35+)
+        val padding = with(binding.root) { Rect(paddingLeft, paddingTop, paddingRight, paddingBottom) }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            view.updatePadding(
+                left = padding.left + bars.left,
+                right = padding.right + bars.right,
+                bottom = padding.bottom + bars.bottom)
+            insets
+        }
 
         addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -132,16 +148,12 @@ class LoginActivity : AppCompatActivity(), CobrowseIO.Redacted {
         })
 
         val privacyPolicy = binding.privacyPolicy
-        privacyPolicy.setOnClickListener {
-            CustomTabsIntent.Builder()
-                .build()
-                .launchUrl(this, Uri.parse(getString(R.string.privacy_policy_url)))
-        }
+        privacyPolicy.setOnClickListener { openPrivacyPolicy() }
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent?.data?.let { loginViewModel.parseDeepLink(it) }
+        intent.data?.let { loginViewModel.parseDeepLink(it) }
     }
 
     private fun tryLogIn(username: EditText, password: EditText, loading: ProgressBar) {

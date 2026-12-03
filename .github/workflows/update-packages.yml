@@ -2,10 +2,6 @@ name: Update Cobrowse.io SDK and commit the changes
 
 on: workflow_dispatch
 
-permissions:
-  contents: write
-  pull-requests: write
-
 concurrency:
   group: job-update-packages
   cancel-in-progress: false
@@ -14,24 +10,56 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-      - name: Find the latest SDK version and update build.gradle file
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.COBROWSE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.COBROWSE_BOT_KEY }}
+          permission-contents: write
+
+      - name: Get GitHub App User ID
+        id: get-user-id
+        run: echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      - name: Configure Git
         run: |
-          COBROWSE_VERSION=$(wget -O - -o /dev/null https://raw.githubusercontent.com/cobrowseio/cobrowse-sdk-android-binary/master/io/cobrowse/cobrowse-sdk-android/maven-metadata.xml | grep -Po '(?<=<version>)([0-9\.]+(-SNAPSHOT)?)' | sort --version-sort -r| head -n 1)
-          sed -i "s/\(io\.cobrowse\:cobrowse-sdk-android\:\).*/\\1${COBROWSE_VERSION}'/" sample/build.gradle
-          sed -i "s/\(io\.cobrowse\:cobrowse-sdk-android\:\).*/\\1${COBROWSE_VERSION}'/" standalone/build.gradle
+          git config --global user.name '${{ steps.app-token.outputs.app-slug }}[bot]'
+          git config --global user.email '${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
+          gh auth setup-git
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Find the latest package versions and update build.gradle files
+        env:
+          FILES_TO_UPDATE: build.gradle sample/build.gradle standalone/build.gradle sample-core/build.gradle sample-compose/build.gradle
+          PACKAGES: cobrowse-sdk-android cobrowse-sdk-android-compose-ui cobrowse-sdk-android-gradle-plugin
+        run: |
+          # The SDK, its Compose UI library and its Gradle plugin are released together, but each
+          # one is updated to its own latest version in case one of them is published later
+          for PACKAGE in $PACKAGES; do
+            VERSION=$(wget -O - -o /dev/null https://raw.githubusercontent.com/cobrowseio/cobrowse-sdk-android-binary/master/io/cobrowse/${PACKAGE}/maven-metadata.xml | grep -Po '(?<=<version>)([0-9\.]+(-SNAPSHOT)?)' | sort --version-sort -r | head -n 1)
+            if [[ -z "$VERSION" ]]; then
+              echo "No version found for $PACKAGE"
+              exit 1
+            fi
+            for FILE in $FILES_TO_UPDATE; do
+              sed -i -E "s/(io\.cobrowse:${PACKAGE}:).*/\1${VERSION}'/" $FILE
+            done
+          done
+
       # If the SDK was updated, commit the changes
       - name: Commit the changes
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FILES_TO_COMMIT: sample/build.gradle standalone/build.gradle
+          FILES_TO_COMMIT: build.gradle sample/build.gradle standalone/build.gradle sample-core/build.gradle sample-compose/build.gradle
         run: |
           if [[ `git status --porcelain $FILES_TO_COMMIT` ]]; then
-            # Commit as Github Actions Bot
-            # https://github.com/actions/checkout?tab=readme-ov-file#push-a-commit-using-the-built-in-token
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add $FILES_TO_COMMIT
             git commit -m "feat: update Cobrowse.io SDK"
             git push
