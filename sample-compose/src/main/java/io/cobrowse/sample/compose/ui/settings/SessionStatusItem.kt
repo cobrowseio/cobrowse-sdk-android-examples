@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.cobrowse.Session
 import io.cobrowse.sample.compose.CobrowseSessionDelegate
 import io.cobrowse.sample.core.R
 import io.cobrowse.sample.data.SessionLatency
@@ -41,11 +40,13 @@ import io.cobrowse.sample.data.latencyText
 /**
  * Shows how responsive the current Cobrowse.io session is as a colored indicator, and
  * the session metrics in a popup when clicked.
+ *
+ * The SDK updates the session and its metrics in place. Compose skips a composable whose
+ * parameters are the same objects as before, so the composables below read them from
+ * [CobrowseSessionDelegate] rather than take them as parameters.
  */
 @Composable
 fun SessionStatusItem() {
-    val session = CobrowseSessionDelegate.current
-    val metrics = CobrowseSessionDelegate.metrics
     var showMetrics by remember { mutableStateOf(false) }
 
     ListItem(
@@ -58,21 +59,14 @@ fun SessionStatusItem() {
         },
         trailingContent = {
             Box {
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .background(
-                            color = colorResource(SessionLatency.of(session, metrics).color),
-                            shape = CircleShape
-                        )
-                )
+                SessionLatencyIndicator()
                 DropdownMenu(
                     expanded = showMetrics,
                     onDismissRequest = { showMetrics = false },
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
-                        SessionMetrics(session, metrics)
+                        SessionMetrics()
                     }
                 }
             }
@@ -82,7 +76,23 @@ fun SessionStatusItem() {
 }
 
 @Composable
-private fun SessionMetrics(session: Session?, metrics: Session.Metrics?) {
+private fun SessionLatencyIndicator() {
+    val latency = SessionLatency.of(
+        CobrowseSessionDelegate.current,
+        CobrowseSessionDelegate.metrics
+    )
+
+    Box(
+        modifier = Modifier
+            .size(24.dp)
+            .background(color = colorResource(latency.color), shape = CircleShape)
+    )
+}
+
+@Composable
+private fun SessionMetrics() {
+    val session = CobrowseSessionDelegate.current
+    val metrics = CobrowseSessionDelegate.metrics
     val context = LocalContext.current
 
     Column(
