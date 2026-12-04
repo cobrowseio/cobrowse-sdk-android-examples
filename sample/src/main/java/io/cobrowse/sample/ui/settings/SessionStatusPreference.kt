@@ -49,7 +49,8 @@ class SessionStatusPreference(context: Context, attrs: AttributeSet?) : Preferen
     }
 
     override fun onClick() {
-        indicator?.let { popup.show(it) }
+        // A popup can't be anchored to a view of a row that was recycled
+        indicator?.takeIf { it.isAttachedToWindow }?.let { popup.show(it) }
     }
 
     override fun onDetached() {

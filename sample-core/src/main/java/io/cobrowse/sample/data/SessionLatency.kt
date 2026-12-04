@@ -40,8 +40,11 @@ enum class SessionLatency(@param:ColorRes @get:ColorRes val color: Int) {
  */
 fun Session.Metrics?.latencyText(context: Context): String {
     val milliseconds = this?.latency() ?: 0f
-    return if (milliseconds > 0f) context.getString(R.string.session_metrics_latency_value, milliseconds)
-        else context.getString(R.string.session_metrics_no_value)
+    return if (milliseconds > 0f) {
+        context.getString(R.string.session_metrics_latency_value, milliseconds)
+    } else {
+        context.getString(R.string.session_metrics_no_value)
+    }
 }
 
 /**
