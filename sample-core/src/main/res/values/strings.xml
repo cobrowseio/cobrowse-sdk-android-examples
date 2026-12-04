@@ -52,4 +52,12 @@
     <string name="accessibility_warning_button_cancel">Cancel</string>
     <string name="accessibility_warning_button_ok">Open Accessibility Settings</string>
     <string name="button_activate_accessibility_service_description">Enable or disable usage of the Accessibility API</string>
+    <string name="settings_item_session_status">Session status</string>
+    <string name="settings_item_session_status_summary">Shows the latency of the current session. Tap to see its metrics.</string>
+    <string name="session_metrics_title">Session Metrics</string>
+    <string name="session_metrics_latency">Latency</string>
+    <string name="session_metrics_latency_value">%1$.0f ms</string>
+    <string name="session_metrics_last_updated">Last updated</string>
+    <string name="session_metrics_no_value" translatable="false">…</string>
+    <string name="session_metrics_no_active_session">No active session</string>
 </resources>
