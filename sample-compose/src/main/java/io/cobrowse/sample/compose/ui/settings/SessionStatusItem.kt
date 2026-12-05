@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -81,11 +83,13 @@ private fun SessionLatencyIndicator() {
         CobrowseSessionDelegate.current,
         CobrowseSessionDelegate.metrics
     )
+    val description = stringResource(latency.description)
 
     Box(
         modifier = Modifier
             .size(24.dp)
             .background(color = colorResource(latency.color), shape = CircleShape)
+            .semantics { contentDescription = description }
     )
 }
 
@@ -115,7 +119,7 @@ private fun SessionMetrics() {
                 value = metrics.latencyText(context)
             )
             SessionMetric(
-                name = stringResource(R.string.session_metrics_last_updated),
+                name = stringResource(R.string.session_metrics_last_alive),
                 value = metrics.lastAliveText(context)
             )
         } else {

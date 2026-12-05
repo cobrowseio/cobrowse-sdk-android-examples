@@ -45,7 +45,7 @@ class SessionMetricsPopup(private val context: Context) {
         binding.sessionMetricsNoActiveSession.isVisible = !isActive
         binding.sessionMetricsValues.isVisible = isActive
         binding.sessionMetricsLatency.text = metrics.latencyText(context)
-        binding.sessionMetricsLastUpdated.text = metrics.lastAliveText(context)
+        binding.sessionMetricsLastAlive.text = metrics.lastAliveText(context)
     }
 
     fun show(anchor: View) {

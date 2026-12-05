@@ -2,6 +2,7 @@ package io.cobrowse.sample.data
 
 import android.content.Context
 import androidx.annotation.ColorRes
+import androidx.annotation.StringRes
 import io.cobrowse.Session
 import io.cobrowse.sample.core.R
 import java.text.DateFormat
@@ -9,11 +10,15 @@ import java.text.DateFormat
 /**
  * How responsive the connection of a Cobrowse.io session is, judging by its latency.
  */
-enum class SessionLatency(@param:ColorRes @get:ColorRes val color: Int) {
-    Unknown(R.color.sessionLatencyUnknown),
-    Low(R.color.sessionLatencyLow),
-    Medium(R.color.sessionLatencyMedium),
-    High(R.color.sessionLatencyHigh);
+enum class SessionLatency(
+    @param:ColorRes @get:ColorRes val color: Int,
+    /** Describes the rating to accessibility services, which can't tell it by the color. */
+    @param:StringRes @get:StringRes val description: Int
+) {
+    Unknown(R.color.sessionLatencyUnknown, R.string.session_latency_unknown),
+    Low(R.color.sessionLatencyLow, R.string.session_latency_low),
+    Medium(R.color.sessionLatencyMedium, R.string.session_latency_medium),
+    High(R.color.sessionLatencyHigh, R.string.session_latency_high);
 
     companion object {
         /**

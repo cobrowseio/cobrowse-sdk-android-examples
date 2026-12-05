@@ -46,6 +46,9 @@ object CobrowseSessionDelegate : CobrowseIO.Delegate, CobrowseIO.SessionRequestD
     }
 
     override fun sessionMetricsDidUpdate(session: Session) {
+        // The SDK can deliver the last update of a session after sessionDidEnd()
+        if (session.isEnded || session !== current) return
+
         metrics = session.metrics()
     }
 
