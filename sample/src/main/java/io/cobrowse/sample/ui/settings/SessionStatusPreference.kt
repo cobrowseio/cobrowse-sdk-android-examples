@@ -45,7 +45,6 @@ class SessionStatusPreference(context: Context, attrs: AttributeSet?) : Preferen
         indicator = holder.findViewById(R.id.session_status_indicator)?.also {
             it.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(context, latency.color))
-            it.contentDescription = context.getString(latency.description)
         }
     }
 

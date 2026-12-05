@@ -57,11 +57,7 @@
     <string name="session_metrics_title">Session Metrics</string>
     <string name="session_metrics_latency">Latency</string>
     <string name="session_metrics_latency_value">%1$.0f ms</string>
-    <string name="session_metrics_last_alive">Last alive</string>
+    <string name="session_metrics_last_updated">Last updated</string>
     <string name="session_metrics_no_value" translatable="false">…</string>
     <string name="session_metrics_no_active_session">No active session</string>
-    <string name="session_latency_unknown">Latency unknown</string>
-    <string name="session_latency_low">Low latency</string>
-    <string name="session_latency_medium">Medium latency</string>
-    <string name="session_latency_high">High latency</string>
 </resources>
