@@ -4,6 +4,7 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.Preference
@@ -58,6 +59,19 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 }
                 return@OnPreferenceClickListener true
             }
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val sessionStatus = findPreference<SessionStatusPreference>("sessionStatus") ?: return
+        val delegate = viewModel.cobrowseDelegate
+        delegate.current.observe(viewLifecycleOwner) { session ->
+            sessionStatus.update(session, delegate.metrics.value)
+        }
+        delegate.metrics.observe(viewLifecycleOwner) { metrics ->
+            sessionStatus.update(delegate.current.value, metrics)
         }
     }
 

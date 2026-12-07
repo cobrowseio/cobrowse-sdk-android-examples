@@ -14,13 +14,21 @@ import io.cobrowse.sample.data.ConsentRequest
  * as Compose state.
  */
 object CobrowseSessionDelegate : CobrowseIO.Delegate, CobrowseIO.SessionRequestDelegate,
-    CobrowseIO.RemoteControlRequestDelegate, CobrowseIO.FullDeviceRequestDelegate {
+    CobrowseIO.RemoteControlRequestDelegate, CobrowseIO.FullDeviceRequestDelegate,
+    CobrowseIO.SessionMetricsDelegate {
 
     /**
      * The current session, if any. The SDK updates the same object in place, so every update
      * is treated as a new value.
      */
     var current: Session? by mutableStateOf(null, neverEqualPolicy())
+        private set
+
+    /**
+     * The network metrics of the current session, once the SDK has collected any. Like
+     * the session, the same object is updated in place.
+     */
+    var metrics: Session.Metrics? by mutableStateOf(null, neverEqualPolicy())
         private set
 
     /**
@@ -34,6 +42,14 @@ object CobrowseSessionDelegate : CobrowseIO.Delegate, CobrowseIO.SessionRequestD
 
     override fun sessionDidEnd(session: Session) {
         current = null
+        metrics = null
+    }
+
+    override fun sessionMetricsDidUpdate(session: Session) {
+        // The SDK can deliver the last update of a session after sessionDidEnd()
+        if (session.isEnded || session !== current) return
+
+        metrics = session.metrics()
     }
 
     override fun handleSessionRequest(activity: Activity?, session: Session) {

@@ -17,10 +17,14 @@ import io.cobrowse.sample.ui.ConsentDialogFragment
  */
 object CobrowseSessionDelegate : CobrowseIO.Delegate, CobrowseIO.RedactionDelegate,
     CobrowseIO.SessionRequestDelegate, CobrowseIO.RemoteControlRequestDelegate,
-    CobrowseIO.FullDeviceRequestDelegate {
+    CobrowseIO.FullDeviceRequestDelegate, CobrowseIO.SessionMetricsDelegate {
 
     private val _current = MutableLiveData<Session?>()
     val current: LiveData<Session?> = _current
+
+    private val _metrics = MutableLiveData<Session.Metrics?>()
+    /** The network metrics of the current session, once the SDK has collected any. */
+    val metrics: LiveData<Session.Metrics?> = _metrics
 
     override fun sessionDidUpdate(session: Session) {
         _current.value = session
@@ -28,6 +32,14 @@ object CobrowseSessionDelegate : CobrowseIO.Delegate, CobrowseIO.RedactionDelega
 
     override fun sessionDidEnd(session: Session) {
         _current.value = null
+        _metrics.value = null
+    }
+
+    override fun sessionMetricsDidUpdate(session: Session) {
+        // The SDK can deliver the last update of a session after sessionDidEnd()
+        if (session.isEnded || session !== _current.value) return
+
+        _metrics.value = session.metrics()
     }
 
     override fun handleSessionRequest(activity: Activity?, session: Session) {
