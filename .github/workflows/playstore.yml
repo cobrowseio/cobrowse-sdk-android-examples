@@ -10,6 +10,9 @@ on:
       - 'build.gradle'
       - '.github/workflows/playstore.yml'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest

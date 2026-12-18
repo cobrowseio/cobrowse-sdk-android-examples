@@ -11,6 +11,9 @@ on:
       - 'build.gradle'
       - '.github/workflows/appetize.yml'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
