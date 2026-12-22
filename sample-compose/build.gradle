@@ -67,8 +67,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-messaging'
 
-    implementation 'io.cobrowse:cobrowse-sdk-android:3.19.1'
-    implementation 'io.cobrowse:cobrowse-sdk-android-compose-ui:3.19.1'
+    implementation 'io.cobrowse:cobrowse-sdk-android:3.22.1'
+    implementation 'io.cobrowse:cobrowse-sdk-android-compose-ui:3.22.1'
 
     debugImplementation 'androidx.compose.ui:ui-tooling'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
